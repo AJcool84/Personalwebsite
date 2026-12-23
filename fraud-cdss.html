@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cost-based fraud decision support case study | Gihan (AJ) Jayarathne</title><style>
+:root{color-scheme:light;--bg:#f3f6f6;--card:#fff;--ink:#10282e;--soft:#4c646a;--line:#cbd8d9;--accent:#00695f;--on:#fff;--flag:#ffd66b;--flagink:#10282e}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1d21;--card:#172a2f;--ink:#e6f0ef;--soft:#a3babd;--line:#2d454b;--accent:#5fd0bd;--on:#08201d}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Archivo,system-ui,sans-serif}
+main,nav,footer{max-width:58rem;margin:auto;padding:0 1.25rem}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;padding-top:1.25rem}nav b{margin-right:auto}
+a{color:var(--accent)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.08;font-weight:800;margin:3.5rem 0 1rem;max-width:18ch}
+h2{font-size:1.6rem;margin:4rem 0 1rem}h3{margin:0 0 .25rem;font-size:1.1rem}
+p{max-width:65ch}.soft{color:var(--soft)}
+.btn{display:inline-block;background:var(--accent);color:var(--on);padding:.7rem 1.1rem;border-radius:6px;text-decoration:none;font-weight:700;margin:0 1rem .5rem 0}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem}
+.tabs button{font:inherit;padding:.55rem .9rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#fit{background:var(--card);border-left:8px solid var(--flag);padding:1rem 1.5rem;margin-top:1rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+.box{background:var(--card);border:1px solid var(--line);padding:1.25rem;border-radius:8px}
+mark{background:var(--flag);color:var(--flagink);font-weight:700;padding:0 .25em}
+details{border-top:1px solid var(--line);padding:.9rem 0}summary{cursor:pointer;font-weight:700}summary span{display:block;font-weight:400;color:var(--soft)}
+footer{margin-top:4rem;padding-bottom:3rem}
+figure{margin:1.5rem 0}figure img{max-width:100%;height:auto;background:#fff;border-radius:8px;border:1px solid var(--line)}figcaption{color:var(--soft);font-size:.9rem}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.5rem;text-align:left}.wide{overflow-x:auto}.kpi b{display:block;font-size:2rem}</style></head><body>
+<nav><b>Gihan (AJ) Jayarathne</b><a href="index.html#projects">Back to portfolio</a></nav>
+<main>
+<h1>Can weighing costs reduce the harm of false fraud alarms?</h1>
+<p>My capstone research: <i>A Cost-Based Decision Support System for Reducing the Financial Impact of False Positives in Real-Time Banking Fraud Detection</i> (Yoobee Colleges, 2026). An offline prototype built with Design Science Research on 10,000 synthetic transactions.</p>
+<p><mark>Short answer: not in the design I tested.</mark> It saved an estimated 2.58% on validation data, but made no difference on test data. Finding out why was the most useful result.</p>
+<div class="grid"><div class="box kpi"><b>2.58%</b>estimated saving on validation data</div><div class="box kpi"><b>0.00%</b>saving on test data</div><div class="box kpi"><b>88.4%</b>test fraud recall, both policies</div><div class="box kpi"><b>47 of 284</b>test blocks where a cheaper action existed</div></div>
+<h2>The idea</h2><p>Most fraud rules block a transaction when its risk score passes a fixed threshold. My prototype also weighs the transaction amount and the assumed cost of each outcome, then recommends Approve, Review or Block.</p>
+<h2>How it works</h2>
+<div class="grid"><div class="box"><h3>1. Score</h3><p>A Random Forest estimates fraud probability, which is then calibrated.</p></div><div class="box"><h3>2. Weigh costs</h3><p>Each action gets an expected cost using the amount and stated assumptions.</p></div><div class="box"><h3>3. Apply the risk rule</h3><p>Any transaction above the threshold must be blocked, to protect fraud recall.</p></div><div class="box"><h3>4. Record</h3><p>Each recommendation is kept in an inspectable decision record.</p></div></div>
+<p>Data was split into 6,000 training, 2,000 validation and 2,000 test transactions.</p>
+<h2>Test results</h2>
+<div class="wide"><table><tr><th>Measure</th><th>Fixed threshold</th><th>Cost-based system</th></tr><tr><td>Fraud recall</td><td>88.4%</td><td>88.4%</td></tr><tr><td>Legitimate transactions blocked</td><td>63</td><td>63</td></tr><tr><td>Reviews</td><td>0</td><td>0</td></tr><tr><td>Estimated cost (illustrative NZD)</td><td>5,103.22</td><td>5,103.22</td></tr></table></div>
+<h2>Why nothing changed</h2><p>Both policies shared the same block threshold, and the risk rule did not allow the cost-based layer to reverse a block. So the design could add interventions, but could never remove a false block.</p>
+<p>In 47 test cases a cheaper action existed in expectation. This does not prove savings were available, because relaxing the rule could let more fraud through. It shows where a redesign should be tested.</p>
+<h2>What this means for a bank</h2><p>Business rules can quietly override analytics. Before judging a fraud model's value, check which decisions it is actually allowed to change.</p>
+<h2>Limitations</h2><ul><li>Synthetic data, and the Random Forest relies on an anomaly score with no documented source.</li><li>Cost values and review effectiveness are assumptions. The NZD scale is illustrative.</li><li>Test results had been seen before implementation errors were corrected, so this was not an untouched test.</li><li>Speed, analyst workload, fairness and real-time operation were not tested.</li></ul>
+<h2>Next steps</h2><p>Test a redesigned block rule on new, independent data, using costs supplied by an institution.</p>
+<p class="soft">Data: Banking Fraud Detection &amp; Risk Analytics Dataset by Deepesh Kansotia (<a href="https://www.kaggle.com/datasets/deepeshkansotia/banking-fraud-detection-and-risk-analytics-dataset/data">Kaggle</a>). AI assistance was used for ideas, code support, language and formatting.</p>
+</main><footer><p><a class="btn" href="index.html#contact">Get in touch</a></p></footer></body></html>
